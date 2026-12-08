@@ -8,6 +8,7 @@ echo ===========================================================================
 echo   Strata 0.2.29 / q4_lite 0.1.77 - Qwen4-35B-A3B UD-IQ4_XS (256K DFlash2)
 echo   Hardware : RTX 4070 Laptop (8GB VRAM) + i7-14650HX + 32GB RAM
 echo   Tuning   : 256K k8v4 + 2000 Slots + DFlash2 selq4 (s6/c0.5) + PF5120 + Pin 12G
+echo   KV Cache : 3-Tier (VRAM 256K + 1.5G RAM Park + 8G NVMe Persist)
 echo   Perf     : 21K 1935/94 ^| 174K 1842/79.2 ^| 244K 1755/88.5 t/s (VRAM 7.59-7.67G)
 echo   Sampling : Official Auto (Thinking 1.0/0.95/20 ^| Off 0.7/0.8/20/PP=1.5)
 echo   Vision   : CPU Resident (0MB VRAM, 16T, max_tokens 512, mmproj BF16)

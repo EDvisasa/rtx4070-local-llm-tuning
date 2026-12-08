@@ -64,6 +64,7 @@
 3. **关键避坑速览**（完整原理与排雷记录见 [AGENTS.md](AGENTS.md)）：
    - **Strata `v0.2.29` 在 32 GB Windows 上**：务必在配置中显式写入 `"memory_guard": false`，否则 `#8413` 会默认注入 `STRATA_RAM_KEEP_GIB=7` 迫使 16 GiB 专家区退回 SSD 读盘（Prefill 暴跌 35%）。
    - **Strata `244K` 显存安全甜点**：8 GB 显存配 DFlash2 `2,000` 槽时，`--prefill 5120` 仅借 `946` 槽，`244K` 留存 `962` 槽（`88.5 t/s`）且稳留 `281 MiB` 空闲；`6144` / `auto:16384` 在超长上下文会触发显存不足。
+   - **Strata 三层 KV 持久化 & Windows 大页技巧**：配置已启用 `VRAM 活跃层 + 1.5 GiB RAM 停放层（过滤 <2K 短请求，30 ms 毫秒级切回）+ 8 GiB NVMe SSD 跨重启持久层`；若 Windows 账户已授予 `SeLockMemoryPrivilege`（锁定内存页），建议开机后趁物理内存连续时尽早启动并常驻，可整块命中 `2 MiB` 大页（实测 `21.5K` Prefill 破 `2,000 t/s`）。
    - **PolyStrata 在 RTX 40 系 WDDM 下**：固定环境变量 `STRATA_I8M_RAW=0`，避免 64K–80K 长上下文触发 `nvlddmkm Id=13`。
    - **混合架构 CPU（如 i7-14650HX）**：`llama.cpp` / `polystrata` 固定 `--threads 8 --threads-batch 16`（仅用 P-Core），避免拉入 E-Core 屏障拖慢 Decode。
 
