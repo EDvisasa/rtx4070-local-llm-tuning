@@ -1,0 +1,8 @@
+{
+  "repo": "https://github.com/ggml-org/llama.cpp",
+  "tag": "b12995",
+  "commit": "e86f02bcd",
+  "version": "1.1.1-dev",
+  "variant": "win-cuda-13.5-x64",
+  "compiler": "Clang 22.1.8"
+}

@@ -1,0 +1,23 @@
+@echo off
+setlocal
+set "PYTHONUTF8=1"
+title PolyStrata Standalone [Qwen4-35B-A3B UD-IQ4_XS]
+cd /d "%~dp0..\terminal"
+
+if "%PORT%"=="" set "PORT=18200"
+
+echo ========================================================
+echo   PolyStrata Standalone v0.2.20-poly.12 [Qwen4-35B-A3B UD-IQ4_XS]
+echo   Quant: UD-IQ4_XS (32.0GB, 2152/10496 VRAM experts, ~62.5-71.1 t/s Decode, Exact Routing)
+echo   Engine: strata-poly v0.1.66 (CUDA 13.0, qwen4exp + BasinKV + 106K Q4 MTP Draft Head)
+echo   Hardware: RTX 4070 Laptop (8GB) + i7-14650HX (8 P-Core) + 32GB DDR5
+echo   Context: 262144 (BasinKV sphere + wht_int4, 92.5 MiB GPU KV), Defer-Rank 4, Stage-Ring 1 + Next 1, Swaps 64
+echo   Memory: VRAM-Reserve 256 MiB (~940-1022 MiB free), RAM-Experts All (-1), Conv-Cache 1024 MiB, Prompt-Batch 1024
+echo   Vision: strata-vision.exe (CPU 16T / 0MB VRAM, max_tokens 512, SHM, mmproj BF16)
+echo   Profile: Official Unified Mode (Temp=1.0, Top-P=0.95, Top-K=20, Min-P=0.0, PP=0.0)
+echo   Thinking: Effort=high (xhigh/high/low/off), Budget=32768, ServerRestoreThinking=false
+echo   Port: %PORT% (OpenAI: /v1/chat/completions)
+echo ========================================================
+
+".venv\Scripts\python.exe" serve\server.py --engine strata --config "strata-qwen4-35b-iq4xs.json" --port %PORT%
+if errorlevel 1 if not defined NO_PAUSE pause

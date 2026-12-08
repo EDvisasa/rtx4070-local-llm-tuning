@@ -1,0 +1,59 @@
+{
+    "exe":  "d:\\Program Files\\llama.cpp\\polystrata\\terminal\\engine-poly\\strata-poly.exe",
+    "args":  [
+                 "--model",
+                 "D:\\LMStudioModels\\peculiar-ragdoll\\Cyber-Tiel-Coder-35B-A3B-GGUF-MTP\\Cyber-Tiel-Coder-35B-A3B-MTP-UD-Q4_K_XL.gguf",
+                 "--max-context",
+                 "262144",
+                 "--kv",
+                 "q8_0",
+                 "--expert-profile",
+                 "d:\\Program Files\\llama.cpp\\polystrata\\terminal\\packs\\cyber-tiel-35b\\expert-profile.txt",
+                 "--threads",
+                 "8",
+                 "--tail-skip",
+                 "6",
+                 "--vram-reserve-mib",
+                 "384",
+                 "--conversation-cache-mib",
+                 "auto",
+                 "--ram-experts-mib",
+                 "-1",
+                 "--prompt-batch",
+                 "2048"
+             ],
+    "cwd":  "d:\\Program Files\\llama.cpp\\polystrata\\terminal",
+    "tokenizer":  "d:\\Program Files\\llama.cpp\\polystrata\\terminal\\packs\\cyber-tiel-35b\\tokenizer",
+    "model_name":  "cyber-tiel-35b-general",
+    "aliases":  [
+                    "Cyber-Tiel-Coder-35B-A3B"
+                ],
+    "display_name":  "Cyber-Tiel-Coder-35B-A3B General",
+    "log":  "d:\\Program Files\\llama.cpp\\polystrata\\terminal\\strata-cyber-tiel-35b-general.log",
+    "lib_dirs":  [
+                     "d:\\Program Files\\llama.cpp\\polystrata\\terminal\\.venv\\Lib\\site-packages\\nvidia\\cu13\\bin\\x86_64"
+                 ],
+    "port":  18200,
+    "gpu":  0,
+    "open_browser":  false,
+    "reasoning_effort":  "medium",
+    "reasoning_budget_tokens":  16384,
+    "preserve_thinking":  true,
+    "sampling":  {
+                     "temperature":  0.6,
+                     "top_p":  0.95,
+                     "top_k":  20,
+                     "min_p":  0.05
+                 },
+    "vision":  {
+                   "exe":  "d:\\Program Files\\llama.cpp\\polystrata\\terminal\\engine-poly\\strata-vision.exe",
+                   "mmproj":  "D:\\LMStudioModels\\peculiar-ragdoll\\Cyber-Tiel-Coder-35B-A3B-GGUF-MTP\\mmproj-BF16.gguf",
+                   "model":  "D:\\LMStudioModels\\peculiar-ragdoll\\Cyber-Tiel-Coder-35B-A3B-GGUF-MTP\\Cyber-Tiel-Coder-35B-A3B-MTP-UD-Q4_K_XL.gguf",
+                   "gpu":  false,
+                   "max_tokens":  512,
+                   "threads":  16
+               },
+    "env":  {
+                "STRATA_I8M_RAW":  "0"
+            }
+}

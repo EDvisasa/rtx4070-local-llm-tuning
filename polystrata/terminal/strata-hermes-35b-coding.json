@@ -1,0 +1,61 @@
+{
+    "exe":  "d:\\Program Files\\llama.cpp\\polystrata\\terminal\\engine-poly\\strata-poly.exe",
+    "args":  [
+                 "--model",
+                 "D:\\LMStudioModels\\LuffyTheFox\\Qwen3.6-35B-A3B-Uncensored-Genesis-Hermes-V9-GGUF\\Hermes3.6-35B-A3B-Uncensored-Genesis-MTP-MXFP4.gguf",
+                 "--max-context",
+                 "262144",
+                 "--kv",
+                 "q8_0",
+                 "--expert-profile",
+                 "d:\\Program Files\\llama.cpp\\polystrata\\terminal\\packs\\hermes-35b\\expert-profile.txt",
+                 "--threads",
+                 "8",
+                 "--tail-skip",
+                 "6",
+                 "--vram-reserve-mib",
+                 "384",
+                 "--conversation-cache-mib",
+                 "auto",
+                 "--ram-experts-mib",
+                 "-1",
+                 "--prompt-batch",
+                 "2048"
+             ],
+    "cwd":  "d:\\Program Files\\llama.cpp\\polystrata\\terminal",
+    "tokenizer":  "d:\\Program Files\\llama.cpp\\polystrata\\terminal\\packs\\hermes-35b\\tokenizer",
+    "model_name":  "hermes-35b-coding",
+    "aliases":  [
+                    "Hermes-3.6-35B-A3B"
+                ],
+    "display_name":  "Hermes-3.6-35B-A3B Coding",
+    "log":  "d:\\Program Files\\llama.cpp\\polystrata\\terminal\\strata-hermes-35b-coding.log",
+    "lib_dirs":  [
+                     "d:\\Program Files\\llama.cpp\\polystrata\\terminal\\.venv\\Lib\\site-packages\\nvidia\\cu13\\bin\\x86_64"
+                 ],
+    "port":  18200,
+    "gpu":  0,
+    "open_browser":  false,
+    "reasoning_effort":  "medium",
+    "reasoning_budget_tokens":  16384,
+    "preserve_thinking":  false,
+    "sampling":  {
+                     "temperature":  0.6,
+                     "top_p":  0.95,
+                     "top_k":  20,
+                     "min_p":  0.0,
+                     "presence_penalty":  0.0,
+                     "repetition_penalty":  1.0
+                 },
+    "vision":  {
+                   "exe":  "d:\\Program Files\\llama.cpp\\polystrata\\terminal\\engine-poly\\strata-vision.exe",
+                   "mmproj":  "D:\\LMStudioModels\\LuffyTheFox\\Qwen3.6-35B-A3B-Uncensored-Genesis-Hermes-V9-GGUF\\mmproj-Hermes3.6-35B-A3B-Uncensored-Genesis-F16.gguf",
+                   "model":  "D:\\LMStudioModels\\LuffyTheFox\\Qwen3.6-35B-A3B-Uncensored-Genesis-Hermes-V9-GGUF\\Hermes3.6-35B-A3B-Uncensored-Genesis-MTP-MXFP4.gguf",
+                   "gpu":  false,
+                   "max_tokens":  512,
+                   "threads":  16
+               },
+    "env":  {
+                "STRATA_I8M_RAW":  "0"
+            }
+}

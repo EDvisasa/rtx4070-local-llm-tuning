@@ -1,0 +1,12 @@
+*.dll
+*.exe
+*.gguf
+*.log
+*.bak
+.env
+.env.*
+*.local.*
+.claude/
+logs/
+backup-*/
+download/
