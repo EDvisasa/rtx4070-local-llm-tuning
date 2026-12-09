@@ -78,6 +78,7 @@
   "reasoning_effort": "high",
   "reasoning_budget_tokens": 32768,
   "memory_guard": false,
+  "engine_silence_s": 600,
   "api_monitor": true,
   "log": "D:\\Program Files\\llama.cpp\\strata\\logs\\qwen4-35b-a3b-iq4xs-tuned.log",
   "port": 18200,
