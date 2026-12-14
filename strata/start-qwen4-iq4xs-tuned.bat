@@ -1,15 +1,15 @@
 @echo off
 setlocal
-title Strata 0.2.29 - Qwen4-35B-A3B UD-IQ4_XS (256K DFlash2 Tuned)
+title Strata 0.2.30 / 0.1.79 - Qwen4-35B-A3B UD-IQ4_XS (256K DFlash2 Tuned)
 cd /d "%~dp0"
 if "%PORT%"=="" set "PORT=18200"
 
 echo ==============================================================================
-echo   Strata 0.2.29 / q4_lite 0.1.77 - Qwen4-35B-A3B UD-IQ4_XS (256K DFlash2)
+echo   Strata 0.2.30 / q4_lite 0.1.79 - Qwen4-35B-A3B UD-IQ4_XS (256K DFlash2)
 echo   Hardware : RTX 4070 Laptop (8GB VRAM) + i7-14650HX + 32GB RAM
-echo   Tuning   : 256K k8v4 + 2000 Slots + DFlash2 selq4 (s6/c0.5) + PF5120 + Pin 12G
+echo   Tuning   : 256K k8v4 (IMMA TC) + 2000 Slots + DFlash2 selq4 + PF5120 + Pin 12G
 echo   KV Cache : 3-Tier (VRAM 256K + 1.5G RAM Park + 8G NVMe Persist)
-echo   Perf     : 21K 1935/94 ^| 174K 1842/79.2 ^| 244K 1755/88.5 t/s (VRAM 7.59-7.67G)
+echo   Perf     : 21K 2162/108 ^| 174K 2048/104 ^| 244K 1942/101 t/s (VRAM 7.60-7.67G)
 echo   Sampling : Official Auto (Thinking 1.0/0.95/20 ^| Off 0.7/0.8/20/PP=1.5)
 echo   Vision   : CPU Resident (0MB VRAM, 16T, max_tokens 512, mmproj BF16)
 echo   Endpoint : http://127.0.0.1:%PORT%/v1 (OpenAI / Anthropic Compatible)

@@ -11,7 +11,7 @@
 
 | 引擎（版本） | 模型 / 量化 | 上下文 / KV 方案 | Prefill 实测 | Decode 实测 | 显存占用（余量） |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`strata` (`v0.2.29 / q4_lite 0.1.77`)** | `Qwen4-35B-A3B` (`UD-IQ4_XS` + DFlash2 `selq4`) | 256K (`k8v4 --kv-grow`, `2,000` 槽, `pf5120`, `pin 12G`) | **`1,935 t/s`** (`21.5K`)<br>**`1,842 t/s`** (`174.1K`)<br>**`1,755 t/s`** (`244.0K`) | **`93.5–104.3 t/s`** (`4–21K`)<br>**`79.2 t/s`** (`174.1K`, 4/4 针)<br>**`88.5 t/s`** (`244.0K`, 4/4 针, `962` 槽) | `7,594 → 7,668 MiB`<br>（稳留 `281–355 MiB`） |
+| **`strata` (`v0.2.30 / q4_lite 0.1.79`)** | `Qwen4-35B-A3B` (`UD-IQ4_XS` + DFlash2 `selq4`) | 256K (`k8v4 --kv-grow`, `STRATA_QSA_K8V4_TC=1`, `2,000` 槽, `pf5120`, `pin 12G`) | **`2,162 t/s`** (`21.5K`)<br>**`2,048 t/s`** (`174.1K`)<br>**`1,942 t/s`** (`244.0K`) | **`97–108.1 t/s`** (`4–21K`)<br>**`104.2 t/s`** (`174.1K`, 4/4 针)<br>**`101.2 t/s`** (`244.0K`, 4/4 针, `962` 槽) | `7,596 → 7,670 MiB`<br>（稳留 `279–353 MiB`） |
 | **`polystrata` (`v0.2.20-poly.12`)** | `Cyber-Tiel-35B` / `Hermes-3.6-35B` | 256K (`q8_0`, `STRATA_I8M_RAW=0`) | `1,351–2,112 t/s` | **`83.9–89.6 t/s`**（4K 峰值 `97.1`） | `6,784–7,104 MiB` |
 | **`polystrata` (`v0.2.20-poly.12`)** | `Qwen4-35B-A3B` (`UD-IQ4_XS`) | 256K (`BasinKV sphere+wht_int4`, `2,152` 槽) | `762–850 t/s` | **`62.5 t/s`** 均速（`16K` 峰值 `71.1`, `162K` 4/4 针） | `6,927–7,007 MiB` |
 | **`kvmem-poly` (`v0.20.poly1`)** | `Qwen4-35B-A3B` (`UD-IQ4_XS`) | 256K（32K 物理池 + 10K Sink, `q8_0`, `1,825` 槽） | `611–629 t/s` | **`46.4 t/s`** (`16K`) / **`35.9 t/s`** (`52K` 超池 4/4 针) | `6,757–6,879 MiB` |
@@ -37,9 +37,10 @@
 │   ├── sync-public.ps1        # 跨五仓脱敏导出/同步公开仓工具
 │   ├── warmup.ps1             # 预热辅助脚本
 │   └── smart_proxy_openclaw.js
-├── strata/                    # Niko1221/Strata (v0.2.29 / q4_lite 0.1.77) 自制配置
+├── strata/                    # Niko1221/Strata (v0.2.30 / q4_lite 0.1.79) 自制配置
 │   ├── start-qwen4-iq4xs-tuned.bat
-│   └── configs/qwen4-35b-a3b-iq4xs-tuned-256k.json
+│   ├── start-qwen4-iq4xs-tuned-cvec.bat
+│   └── configs/qwen4-35b-a3b-iq4xs-tuned-256k*.json
 ├── polystrata/                # simplexai-labs/PolyStrata (v0.2.20-poly.12) 自制启动与配置
 │   ├── start/*.bat
 │   ├── terminal/strata-*.json
@@ -63,7 +64,8 @@
    - `D:\Program Files\llama.cpp\...` → 你的部署根目录
 3. **关键避坑速览**（完整原理与排雷记录见 [AGENTS.md](AGENTS.md)）：
    - **Strata `v0.2.29` 在 32 GB Windows 上**：务必在配置中显式写入 `"memory_guard": false`，否则 `#8413` 会默认注入 `STRATA_RAM_KEEP_GIB=7` 迫使 16 GiB 专家区退回 SSD 读盘（Prefill 暴跌 35%）。
-   - **Strata `244K` 显存安全甜点**：8 GB 显存配 DFlash2 `2,000` 槽时，`--prefill 5120` 仅借 `946` 槽，`244K` 留存 `962` 槽（`88.5 t/s`）且稳留 `281 MiB` 空闲；`6144` / `auto:16384` 在超长上下文会触发显存不足。
+   - **Strata `v0.2.30 / 0.1.79` 在 RTX 4070 (`sm_89`) 上**：**单开 `STRATA_QSA_K8V4_TC=1`**（IMMA Tensor-Core `k8v4` Prompt Attention）即可全长 Prefill 净提速 `+6.6% ~ +9.4%`（`174K` 破 `2,048 t/s`、`244K` 破 `1,942 t/s`）、0 额外显存且 4/4 针全召回；**严禁开总开关 `STRATA_Q4_ARCH=1`**，否则会拉入 `STRATA_QFUSE=1`（`sm_89` 卸载掉速 `-5~-7 t/s`）与 `STRATA_QSA_LSA_SCAN=1`（`244K` Decode 掉速 `-6~-9 t/s`）。
+   - **Strata `244K` 显存安全甜点**：8 GB 显存配 DFlash2 `2,000` 槽时，`--prefill 5120` 仅借 `946` 槽，`244K` 留存 `962` 槽（`101.2 t/s`）且稳留 `279 MiB` 空闲；`6144` / `auto:16384` 在超长上下文会触发显存不足。
    - **Strata 三层 KV 持久化 & Windows 大页技巧**：配置已启用 `VRAM 活跃层 + 1.5 GiB RAM 停放层（过滤 <2K 短请求，30 ms 毫秒级切回）+ 8 GiB NVMe SSD 跨重启持久层`；若 Windows 账户已授予 `SeLockMemoryPrivilege`（锁定内存页），建议开机后趁物理内存连续时尽早启动并常驻，可整块命中 `2 MiB` 大页（实测 `21.5K` Prefill 破 `2,000 t/s`）。
    - **PolyStrata 在 RTX 40 系 WDDM 下**：固定环境变量 `STRATA_I8M_RAW=0`，避免 64K–80K 长上下文触发 `nvlddmkm Id=13`。
    - **混合架构 CPU（如 i7-14650HX）**：`llama.cpp` / `polystrata` 固定 `--threads 8 --threads-batch 16`（仅用 P-Core），避免拉入 E-Core 屏障拖慢 Decode。
