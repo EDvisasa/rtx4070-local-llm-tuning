@@ -115,6 +115,17 @@ d:\Program Files\llama.cpp\
 | :--- | :--- | :--- | :--- |
 | **PolyStrata (Standalone)** | `:18200/v1` | `polystrata` (`v0.2.20-poly.12`) | `Cyber-Tiel-Coder-35B-A3B`, `Hermes-3.6-35B-A3B`, `Qwen4-35B-A3B` (`UD-IQ4_XS`, `2,152`槽, `62.5–71.1 t/s`) |
 | **KVMem-Poly / NInfer** | `:18200/v1` | `kvmem-poly` | `Bonsai-2.5-27B-PTQ1`, `Cyber-Tiel-Coder-35B-A3B`, `Hermes-3.6-35B-A3B`, `Qwen4-35B-A3B` (`UD-IQ4_XS`, `1,825`槽, `46.4 t/s`) |
-| **Strata 0.2.30 (`q4_lite`)** | `:18200/v1` | `strata` (`0.1.79`) | `Qwen4-35B-A3B-UD-IQ4_XS` / `Qwen4-35B-A3B-strata-q4-lite` (DFlash2 `2,000`槽 `pf5120`: `21K 1935/94`, `174K 1842/79.2`, `244K 1755/88.5 t/s`) |
+| **Strata 0.2.34 (`q4_lite`)** | `:18200/v1` | `strata` (`0.1.84`) | `Qwen4-35B-A3B-UD-IQ4_XS` / `Qwen4-35B-A3B-strata-q4-lite` (DFlash2 `2,000`槽 `pf5120` `K8V4_TC=1`: `21K 2172/115`, `174K 2049/96`, `244K 1946/100 t/s`) |
 | **NInfer Fusion KVMem 256K** | `:8091/v1` | `D:\Program Files\ninfer-fusion-kvmem` | `Bonsai-2.5-27B-PTQ1` (36K 池 + GPU Overlay `<1s` 识图) |
 | **llama.cpp** | `:8080/v1` | `llama-main` (`b12995`) | `cyber-tiel-35b-coding`, `hermes-35b` |
+
+---
+
+## 五、端侧基准测试与调优纪律（防热漂移与伪结论）
+
+1. **ABBA 交错 A/B 与噪声底**：笔记本 GPU 连续满载会从 `50°C` 升至 `84°C`，严禁仅靠单向 `A → B → C` 顺序下结论；多臂对比须将基线首尾包夹（`A → B → ... → A`）或 ABBA 交错，并用同配置重复测出的波动区间作**噪声底**（噪声带内只记“未证明差异”，不宣称提速）。
+2. **严格口径与双门验收**：
+   - 文档结论区分 **`实测`**（同机同口径可复现）、**`推算`**（注明锚点与公式）、**`设计`**（未实测）；
+   - **配置是否生效只认引擎启动日志**（例如 `large pages`、`pin by need`、`sm_89` 开关表），不认配置文件写了什么；
+   - 投机/量化优化须过双门：**质量门**（无损看输出 SHA / 4/4 针召回，有损项默认关闭并显式标注）+ **墙钟门**（同看 `tok/s` 与端到端 `wall` 耗时，防答案变短制造假加速）。
+3. **先算账再调参**：接入新模型或新引擎前，先列**显存预算表**（常驻权重 + 专家缓存 + KV + prefill workspace + `>= 256 MiB` WDDM 余量）与**投机盈亏公式** `S ≈ A / (1/TE + d)`（`A` 平均接受长度、`TE = T_AR / T_verify`、`d = T_draft / T_AR`），先测基线接受率与草稿成本再定 `K` 和阈值。
