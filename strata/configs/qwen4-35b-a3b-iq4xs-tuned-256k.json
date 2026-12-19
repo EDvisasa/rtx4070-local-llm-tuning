@@ -39,7 +39,7 @@
     "--mtp-draft-vocab",
     "D:\\Program Files\\llama.cpp\\strata\\terminal\\data\\draft_vocab.bin",
     "--spec",
-    "6",
+    "7",
     "--draft-conf",
     "0.5",
     "--adapt-every",
