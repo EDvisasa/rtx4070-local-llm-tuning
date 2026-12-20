@@ -13,8 +13,8 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **`strata` (`v0.2.34 / q4_lite 0.1.84`)** | `Qwen4-35B-A3B` (`UD-IQ4_XS` + **BF16 PLE** + DFlash2 `selq4`) | 256K (`k8v4 --kv-grow`, `K8V4_TC=1`, `2,000` 槽, `s7/c0.5`, `pf5120`, `pin 12G`) | **`2,172 t/s`** (`21.5K`)<br>**`2,049 t/s`** (`174.1K`)<br>**`1,946 t/s`** (`244.0K`) | **`101.9` 均 (`21.5K` `114.7 t/s`)**<br>**`95.6 t/s`** (`174.1K`, 4/4 针)<br>**`100.0 t/s`** (`244.0K`, 4/4 针, `962` 槽) | `7,622 → 7,696 MiB`<br>（稳留 `253–327 MiB`） |
 | **`polystrata` (`v0.2.20-poly.16`)** | `Cyber-Tiel-35B` / `Hermes-3.6-35B` | 256K (`q8_0`, `STRATA_I8M_RAW=0`) | `1,351–2,112 t/s` | **`83.9–89.6 t/s`**（4K 峰值 `97.1`） | `6,784–7,104 MiB` |
-| **`polystrata` (`v0.2.20-poly.16`)** | `Qwen4-35B-A3B` (`UD-IQ4_XS` + **BF16 PLE**) | 256K (`BasinKV sphere+wht_int4`, `2,496` 槽, `mmap`) | `794–844 t/s` (`16K`) | **`72.3 t/s`** 均速（`Code` 峰值 **`78.3 t/s`**） | `6,884 MiB` (`1,065` free) |
-| **`kvmem-poly` (`v0.20.poly2`)** | `Qwen4-35B-A3B` (`UD-IQ4_XS` + **BF16 PLE**) | 256K（32K 物理池 + 10K Sink, `q8_0`, `106K Q4`草稿头） | `poly.13` 底层 | **`68.9–69.4 t/s`** (`BF16 PLE`, `IQ4` 达 `74–79 t/s`) | `6,882 MiB` (`1,067` free) |
+| **`polystrata` (`v0.2.20-poly.16` DFlash2)** | `Qwen4-35B-A3B` (`UD-IQ4_XS` + **BF16 PLE** + DFlash2) | 256K (`BasinKV sphere+wht_int4`, `84.1 MiB` GPU KV, `mmap`) | **`993.4 t/s`** 均<br>**`1,278.3 t/s`** (`16K`) | **`76.5 t/s`** 均速<br>`Code` **`90.1 t/s`** / `16K` **`81.4 t/s`** | `6,861–6,893 MiB`<br>(`1,056–1,088` free) |
+| **`kvmem-poly` (`v0.20.poly2`)** | `Qwen4-35B-A3B` (`UD-IQ4_XS` + **BF16 PLE**) | 256K（32K 物理池 + 10K Sink, `q8_0`, `swaps=64`, `106K Q4`草稿头） | `poly.13` 底层 | **`74.4 t/s`** 均速<br>(`Code` 峰值 **`81.4 t/s`**, 命中 `68–78%`) | `6,941 MiB` (`1,008` free) |
 | **`kvmem-poly` (`0.19.ninfer1`)** | `Bonsai-2.5-27B-PTQ1` | 256K (`rk4v4-e8`, `MTP=4`) | 超池命中 `96.8%–97.8%` | **`60.2–63.0 t/s`** | `7,150–7,410 MiB` |
 | **`llama-main` (`b13548`)** | `Qwen4-35B-A3B` (`UD-IQ4_XS`) / `Cyber-Tiel` | 128K (`k8v8`, `--lazy-mode on` + `--moe-cache-fit`) | **`920.1 t/s`** (`Qwen4 16K`) / `762.2` (`Cyber-Tiel`) | `37.6 t/s` (`Qwen4`) / `40.9 t/s` (`Cyber-Tiel`) | `6,206` / `7,626 MiB` |
 
@@ -41,13 +41,13 @@
 │   ├── start-qwen4-iq4xs-tuned.bat
 │   ├── start-qwen4-iq4xs-tuned-cvec.bat
 │   └── configs/qwen4-35b-a3b-iq4xs-tuned-256k*.json
-├── polystrata/                # simplexai-labs/PolyStrata (v0.2.20-poly.12) 自制启动与配置
+├── polystrata/                # simplexai-labs/PolyStrata (v0.2.20-poly.16) 自制启动与配置
 │   ├── start/*.bat
 │   ├── terminal/strata-*.json
 │   └── tools/poly-diag-monitor.ps1
-├── kvmem-poly/                # kvmem/kvmem (v0.20.poly1 + ninfer) 自制启动脚本
+├── kvmem-poly/                # kvmem/kvmem (v0.20.poly2 + ninfer) 自制启动脚本
 │   └── start/*.bat
-└── llama-main/                # ggml-org/llama.cpp (b12995) 自制启动脚本与版本清单
+└── llama-main/                # ggml-org/llama.cpp (b13548) 自制启动脚本与版本清单
     ├── UPSTREAM.json
     └── start/*.bat
 ```

@@ -7,12 +7,12 @@ cd /d "%~dp0..\terminal"
 if "%PORT%"=="" set "PORT=18200"
 
 echo ========================================================
-echo   PolyStrata Standalone v0.2.20-poly.16 [Qwen4-35B-A3B UD-IQ4_XS + BF16 PLE]
-echo   Quant: UD-IQ4_XS + BF16 PLE (mmap, 2496/10496 VRAM experts, ~72.3-78.3 t/s Decode, Exact Routing)
-echo   Engine: strata-poly v0.1.66 poly.16 (CUDA 13.0, qwen4exp + BasinKV + 106K Q4 MTP Draft Head)
+echo   PolyStrata Standalone v0.2.20-poly.16 [Qwen4-35B-A3B UD-IQ4_XS + BF16 PLE + DFlash2]
+echo   Quant: UD-IQ4_XS + BF16 PLE (mmap) + DFlash2 (Q4_0, ~76.5-90.1 t/s Decode, 16K 1278/81.4 t/s, Exact Routing)
+echo   Engine: strata-poly v0.1.66 poly.16 (CUDA 13.0, qwen4exp + BasinKV + DFlash2 + 106K Q4 Draft Head)
 echo   Hardware: RTX 4070 Laptop (8GB) + i7-14650HX (8 P-Core) + 32GB DDR5
-echo   Context: 262144 (BasinKV sphere + wht_int4, 92.5 MiB GPU KV), Defer-Rank 4, Stage-Ring 1 + Next 1, Swaps 64
-echo   Memory: VRAM-Reserve 256 MiB (~940-1022 MiB free), RAM-Experts All (-1), Conv-Cache 1024 MiB, Prompt-Batch 1024
+echo   Context: 262144 (BasinKV sphere + wht_int4, 84.1 MiB GPU KV), Defer-Rank 4, Stage-Ring 1 + Next 1, Swaps 64
+echo   Memory: VRAM-Reserve 256 MiB (~1056-1088 MiB free), RAM-Experts All (-1), Conv-Cache 1024 MiB, Prompt-Batch 1024
 echo   Vision: strata-vision.exe (CPU 16T / 0MB VRAM, max_tokens 512, SHM, mmproj BF16)
 echo   Profile: Official Unified Mode (Temp=1.0, Top-P=0.95, Top-K=20, Min-P=0.0, PP=0.0)
 echo   Thinking: Effort=high (xhigh/high/low/off), Budget=32768, ServerRestoreThinking=false
