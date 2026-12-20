@@ -3,6 +3,8 @@
     "args": [
         "--model",
         "D:\\LMStudioModels\\unsloth\\Qwen4-35B-A3B-UD-IQ4_XS\\Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+        "--ple-gguf",
+        "D:\\LMStudioModels\\unsloth\\Qwen4-35B-A3B-PLE-BF16\\Qwen4-35B-A3B-BF16-00003-of-00003.gguf",
         "--max-context",
         "262144",
         "--basinkv",
