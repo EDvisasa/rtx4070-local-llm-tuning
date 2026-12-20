@@ -9,7 +9,7 @@
     "--native-dense-gguf",
     "D:\\Program Files\\llama.cpp\\strata\\terminal\\models\\qwen4-35b-a3b-iq4xs\\qwen4-35b-a3b-ud-iq4_xs-trunk40.gguf",
     "--ple-gguf",
-    "D:\\LMStudioModels\\unsloth\\Qwen4-35B-A3B-UD-IQ4_XS\\Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
+    "D:\\LMStudioModels\\unsloth\\Qwen4-35B-A3B-PLE-BF16\\Qwen4-35B-A3B-BF16-00003-of-00003.gguf",
     "--expert-profile",
     "D:\\Program Files\\llama.cpp\\strata\\terminal\\models\\qwen4-35b-a3b-iq4xs\\expert-profile-learned.bin",
     "--expert-cache",
