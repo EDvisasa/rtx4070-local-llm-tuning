@@ -39,8 +39,7 @@
 │   └── smart_proxy_openclaw.js
 ├── strata/                    # Niko1221/Strata (v0.2.34 / q4_lite 0.1.84) 自制配置
 │   ├── start-qwen4-iq4xs-tuned.bat
-│   ├── start-qwen4-iq4xs-tuned-cvec.bat
-│   └── configs/qwen4-35b-a3b-iq4xs-tuned-256k*.json
+│   └── configs/qwen4-35b-a3b-iq4xs-tuned-256k.json
 ├── polystrata/                # simplexai-labs/PolyStrata (v0.2.20-poly.16) 自制启动与配置
 │   ├── start/*.bat
 │   ├── terminal/strata-*.json
