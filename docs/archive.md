@@ -318,3 +318,30 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   }
 }
 ```
+
+---
+
+## 七、已退役 35B MoE：`Cyber-Tiel-Coder-35B-A3B` 与 `Hermes-3.6-35B-A3B`（2026-12-21 归档）
+
+> **退役原因**：已全面升级至 `Qwen4-35B-A3B`（官方 `UD-IQ4_XS` + `SC117` P3 无审查版 + 共享无损 `BF16 PLE` + `DFlash2`，全长 256K 吞吐与精度全面超越）；删除原始 GGUF 权重共释放 **`42.93 GB`**（`Cyber-Tiel` `22.03 GB` + `Hermes-3.6` `20.90 GB`）及三引擎共 19 个启动脚本与 7 个 JSON 配置，仅于此保留完整调优参数与基准快照以便随时复现。
+
+### 7.1 原始权重与三引擎最优实测汇总
+
+| 模型 | 原始权重文件 | `polystrata` (`0.1.65`, 256K `q8_0`) | `kvmem-poly` (`v0.20`, 36K 物理池 `q8_0`) | `llama-main` (`b13548`, 128K `k8v8`, `dio`) |
+| :--- | :--- | :--- | :--- | :--- |
+| **`Cyber-Tiel-Coder-35B-A3B`** | `peculiar-ragdoll/Cyber-Tiel-Coder-35B-A3B-GGUF-MTP/Cyber-Tiel-Coder-35B-A3B-MTP-UD-Q4_K_XL.gguf` (`21.19 GB`) + `mmproj-BF16.gguf` | Prefill `1,350.8 → 1,474.8 t/s` (`13.5K: 2,112` / `32K: 1,878`)<br>Decode **`83.9 → 85.7 t/s`** (`11K: 88.8` / `32K: 65.1`)<br>VRAM `6,784 MiB` / WS `16.9 GB` | Prefill `1,071–1,205 t/s` (4.4K)<br>Decode `68.8–74.2 t/s` (思考峰值 `81.6`)<br>VRAM `6.05–6.81 GB` | Prefill `762.2 t/s` (`b13548`) / `828–853 t/s`<br>Decode `40.9–42.2 t/s`<br>VRAM `7,592–7,626 MiB` |
+| **`Hermes-3.6-35B-A3B`** | `LuffyTheFox/Qwen3.6-35B-A3B-Uncensored-Genesis-Hermes-V9-GGUF/Hermes3.6-35B-A3B-Uncensored-Genesis-MTP-MXFP4.gguf` (`20.06 GB`) + `mmproj-...-F16.gguf` | Prefill `809.9 → 1,073.2 t/s` (`11K: 1,419.8`)<br>Decode **`86.6 → 89.6 t/s`** (`t=0 4K: 97.1`)<br>VRAM `7,104 MiB` / WS `16.0 GB` | 同上 36K 物理池方案 | Prefill `828–853 t/s`<br>Decode `42.2 t/s`<br>VRAM `7,220 MiB` |
+
+### 7.2 三引擎核心参数快照（`qwen35moe`）
+
+- **`polystrata`（独立原版）**：
+  - 核心参数：`--max-context 262144 --kv q8_0 --expert-profile packs/<model>/expert-profile.txt --threads 8 --tail-skip 6 --expert-swaps 64 --vram-reserve-mib 384 --conversation-cache-mib auto --ram-experts-mib -1 --prompt-batch 2048` + `env: {"STRATA_I8M_RAW": "0"}`（防 sm_89 WDDM 64K–80K `nvlddmkm Id=13`）；
+  - Hermes 3.6 需使用外置 `chat_template.jinja`（16,289 chars）；视觉 `strata-vision.exe`（`gpu: false, max_tokens: 512, threads: 16`）。
+- **`kvmem-poly`（PolyStrata 后端）**：
+  - 必须传 `--expert-swaps 0 --tail-skip 6 --elastic-experts-headroom --elastic-headroom-mib 128 --elastic-physical-reserve-mib 512`（默认 `64` 在 `qwen35moe` 下会引发 PCIe 气泡掉速）；
+  - 启动参数：`-Budget 36864 -Reserve 4096 -Prefill 1024 -MaxTokens 65536 -QueryMaxTokens 8192 -ReplayMaxTokens 65536 -KvType q8_0 -SpeculativeMode mtp -DraftTokens 2 -Vision -VisionResidency cpu`。
+- **`llama-main`（官方原版，128K `k8v8`）**：
+  - 通用：`-ngl 99 --fit off --no-mmproj-offload --load-mode dio --cache-ram 16384 -fa on --kv-unified -b 2048 --ubatch-size 2048 --threads 8 --threads-batch 16 --prio 2 --prio-batch 2`（禁 MTP，防 +2.2 GiB Draft KV OOM）；
+  - `Cyber-Tiel-35B (UD-Q4_K_XL)`：`--n-cpu-moe 34`（7,592 MiB，禁用 `--moe-cache-mib`）；
+  - `Hermes-3.6-35B (MXFP4)`：`--n-cpu-moe 40 --moe-cache-mib 2560 --moe-cache-cpu-share 1.0`（7,220 MiB）。
+- **预设分工**：`coding` 隔离前轮思考（`preserve_thinking: false` / `--no-reasoning-preserve` / `-PreserveThinking:$false`），`ctf` / `general` 保留历史思考，`creative` 默认关闭思考。

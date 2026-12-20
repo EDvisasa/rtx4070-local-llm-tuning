@@ -2,7 +2,7 @@
 
 > **硬件基准**：RTX 4070 Laptop (`8,188 MiB` VRAM, 128-bit, 256 GB/s, PCIe 4.0 ~12-14 GB/s, UUID `<YOUR_GPU_UUID>`, sm89) | i7-14650HX (`8 P-Core + 8 E-Core`) | 32 GB DDR5-5600 (~75 GB/s) | Windows 11 x64
 > **优化优先级**：1 Decode 吞吐 > 2 KV 精度（`q8_0` / `int8` / `rk4v4-e8` / Strata Hadamard `k8v4` 优先）> 3 上下文容量（`polystrata`/`kvmem-poly`/`strata` 256K、`llama-main` 128K）> 4 显存安全余量（保留 `256~750+ MiB` 防 DWM 崩溃）
-> **归档文档**：已退役模型（`Ornith-1.5-9B`、`Ornith-1.5-35B`、`Qwen4-35B-A3B Q3/UD-Q4_K_XL`、`Inkling-2-Mini`、`llama-kvmem`）、早期基线与完整 `.bat`/`.json` 快照已迁至 [docs/archive.md](docs/archive.md)。所有原始通用模型权重统一存放于 `D:\LMStudioModels` 管理（`strata` 专用派生运行包保留在 `strata\terminal\models\` 内）。
+> **归档文档**：已退役模型（`Ornith-1.5-9B`、`Ornith-1.5-35B`、`Cyber-Tiel-Coder-35B`、`Hermes-3.6-35B`、`Qwen4-35B-A3B Q3/UD-Q4_K_XL`、`Inkling-2-Mini`、`llama-kvmem`）、早期基线与完整 `.bat`/`.json` 快照已迁至 [docs/archive.md](docs/archive.md)。所有原始通用模型权重统一存放于 `D:\LMStudioModels` 管理（`strata` 专用派生运行包保留在 `strata\terminal\models\` 内）。
 
 ---
 
@@ -27,7 +27,7 @@
 | **`polystrata/`** | [`simplexai-labs/PolyStrata`](https://github.com/simplexai-labs/PolyStrata) (`origin`) | `v0.2.20-poly.16` (`bb3381bda`) / `strata-poly v0.1.66` (`src 9116f14677184588`, CUDA 13.0，独立 `.venv` 含 `nvidia-cublas 13.0.2`) | `main` 对齐官方稳定 tag，`start/*.bat` 与 `tools/poly-diag-monitor.ps1` **只提交到 `local` 分支**。升级：切 `main` 对齐有预编译包的 tag → 切回 `local` `git rebase main` → 替换 `engine-poly\`（保留 `cublas 13.0.2`）→ 验证后在 `local` commit。 |
 | **`kvmem-poly/`** | [`kvmem/kvmem`](https://github.com/kvmem/kvmem) (`upstream`)，子源码 `iamwavecut/ninfer-all` + `simplexai-labs/PolyStrata` | `v0.20.poly2` (`nvidia-gtx10-16-rtx20-30-40-p100-v100`, PolyStrata `v0.2.20-poly.13` CUDA 12 + 保留 `ninfer 0.19.ninfer1` CUDA 13.2) | `upstream-release` 存官方干净基线（`SHA256SUMS` 校验），`start/*.bat`、`start-ninfer.ps1` 与 WebUI 改动**提交到 `main`**。升级新包先更新 `upstream-release` 再 `rebase`/`merge` `main`（保留 `workers/ninfer/`）；勿把已忽略的 `workers/`、`runtime/`、`ui/dist/`、`packs/` 纳入 Git。 |
 | **`llama-main/`** | [`ggml-org/llama.cpp`](https://github.com/ggml-org/llama.cpp) (`upstream`) | `1.2.0-dev / b13548-18e1bd7e5` (CUDA 13.5) | 仅跟踪 `start/*.bat`、`LICENSE-LLVM-OpenMP`、`UPSTREAM.json`（忽略 `*.exe`/`*.dll`/`logs/`）。已配置 `remote.upstream.tagOpt = --no-tags` 且 `upstream/master` 为 `--depth=1` 浅边界（**禁止无参数 `unshallow` 或拉取 `8,850+` 个 tags**）。更换 Release zip 后需同步修改 `UPSTREAM.json` 并在 `llama-main` 的 `main` 提交；看最新源码用 `git -C llama-main fetch upstream` + `ls-tree`/`show`。 |
-| **`strata/`** | [`Niko1221/Strata`](https://github.com/Niko1221/Strata) (`origin`) | `v0.2.34` / `q4_lite 0.1.84` (CUDA 13，组件位于 `%LOCALAPPDATA%\Strata\components\`) | 本地启动脚本 `start-qwen4-iq4xs-tuned.bat`（主力 DFlash2）及 `configs/qwen4-35b-a3b-iq4xs-tuned-256k.json` 提交到 **`main`**（`terminal/models/`、`logs/`、`dflash2/` 等大文件已忽略；`mtp-rt-iq4nl` 备用资源包保留在本地磁盘）。升级：在 `strata/` 拉取官方新 tag 后同步引擎组件并验证 `configs/*.json` 路径与参数。 |
+| **`strata/`** | [`Niko1221/Strata`](https://github.com/Niko1221/Strata) (`origin`) | `v0.2.34` / `q4_lite 0.1.84` (CUDA 13，组件位于 `%LOCALAPPDATA%\Strata\components\`) | 本地启动脚本 `start-qwen4-iq4xs-tuned.bat`（官方主力）与 `start-qwen4-abliterated-iq4xs-tuned.bat`（SC117 无审查主力）及对应 `configs/*.json` 提交到 **`main`**（`terminal/models/`、`logs/`、`dflash2/` 等大文件已忽略；`mtp-rt-iq4nl` 备用资源包保留在本地磁盘）。升级：在 `strata/` 拉取官方新 tag 后同步引擎组件并验证 `configs/*.json` 路径与参数。 |
 
 > [!WARNING]
 > **Windows 部署权限注记**：根目录若继承 `Mandatory Label\Low Mandatory Level:(OI)(CI)(NW)`，新建子目录内 `.exe`/`.venv\Scripts\python.exe` 会以 Low Integrity (`0x1000`) 启动，导致 `nvcuda.dll`、`gdi32.dll` 或 Python `_ssl`/`_ctypes` 加载被拒。部署/升级至新目录需脱离父目录 Low 继承并设为 `Medium Mandatory Level`，或解压覆写至已有 Medium ACL 目录。提交前确认对应仓 `git status -s` 状态清晰。
@@ -44,7 +44,7 @@
 - **核心引擎参数**：`--max-context 262144 --kv q8_0 --expert-profile packs/<model>/expert-profile.txt --threads 8 --tail-skip 6 --vram-reserve-mib 384 --conversation-cache-mib auto --ram-experts-mib -1 --prompt-batch 2048`
   - **保留默认 `--expert-swaps 64`（禁止传 `--expert-swaps 0`）**：`v0.1.65` 异步重叠拷贝使命中率从 ~`37%` 升至 `61.7%–68.3%`；
   - **`--ram-experts-mib -1`**：突破默认扣除 `4 GiB` 限制后冷专家零换出抖动，4K–11K Decode 净提速 `+10 ~ +20 t/s`；
-  - **`STRATA_I8M_RAW=0`（WDDM 稳定铁律）**：RTX 4070 (`sm_89`) + WDDM 驱动 `610.47` 下，`i8m_kernel<8,8,64,true>`（`RAW=true` `cp.async` + `LDSM.16.M88.4`）在 64K–80K 长上下文 prefill 会偶发全 GPC `nvlddmkm Id=13: Illegal Instruction Encoding`；所有常规 `terminal\strata-*.json` 已固定 `"env": {"STRATA_I8M_RAW": "0"}`（实测 160K 稳定 0 异常），[cyber-tiel-35b-general-diag.bat](polystrata/start/cyber-tiel-35b-general-diag.bat) 默认 `DIAG_I8M_MODE=noraw`（支持 `noraw`/`nomma`/`safe`/`baseline`）；`engine-poly\` 保持 `cublas64_13.dll` / `cublasLt64_13.dll` 对齐 `6,14,11,1302`。
+  - **`STRATA_I8M_RAW=0`（WDDM 稳定铁律）**：RTX 4070 (`sm_89`) + WDDM 驱动 `610.47` 下，`i8m_kernel<8,8,64,true>`（`RAW=true` `cp.async` + `LDSM.16.M88.4`）在 64K–80K 长上下文 prefill 会偶发全 GPC `nvlddmkm Id=13: Illegal Instruction Encoding`；所有常规 `terminal\strata-*.json` 已固定 `"env": {"STRATA_I8M_RAW": "0"}`（实测 160K 稳定 0 异常）；`engine-poly\` 保持 `cublas64_13.dll` / `cublasLt64_13.dll` 对齐 `6,14,11,1302`。
   - 禁用 `--vram-pool`（8GB+256K 报 `HTTP 400`）与 `STRATA_B6_*` 强制环境变量；可选 `--cache-bias 0.25` 极速偏置默认关闭保路由保真。
 - **视觉 / 模板 / 采样**：`strata-vision.exe`（`gpu: false, max_tokens: 512, threads: 16` 闲置卸载，支持 `shm=1` 零拷贝 IPC；16 线程批处理编码较 `8T/1024` 提速 ~3× 且不与解码互斥）；`serve\server.py` 不读 `MODEL_CARD_SAMPLING`，需在各 `terminal\strata-*.json` 显式写全 `sampling` / `reasoning_*` / `preserve_thinking`；**Hermes 3.6** 外置 `chat_template.jinja`（16,289 chars）已覆盖至 `packs\hermes-35b\tokenizer\chat_template.jinja`；**Qwen4-35B-A3B**（`qwen4exp`，`UD-IQ4_XS` + 外挂满精 `38.15 GiB` `--ple-gguf` BF16 `mmap`）在 8 GB / 32 GB 机器上采用 **`--basinkv --basinkv-index sphere --basinkv-kv-quant wht_int4`**（禁用 `--basinkv-qsa`：ABBA 实测吞掉 `139` 槽致 Decode 跌 `-12.0 t/s`；禁用 `--basinkv-hot-quant q8_0` 与 `--ple-direct`）+ **`--draft-vocab-file terminal/data/draft_vocab.bin --draft-head-q4 --dflash2 D:\LMStudioModels\RadixArk\Qwen4-35B-A3B-Dflash2`**（ABBA 实测 DFlash2 卸载 MTP 层使 BasinKV 缩至 10 层 `84.1 MiB` GPU KV，总墙钟骤降 **`-20.5%`** `45.87s → 36.49s`、Prefill 暴涨 **`+35.7%`** 至 `993.4 t/s` / `16K` **`1,278.3 t/s`**、Decode 升至 **`76.5 t/s` 均 / `Code 90.1 t/s` / `16K 81.4 t/s`**，显存仅 `6,861–6,893 MiB` 稳留 `1,056–1,088 MiB`）+ **`--ram-experts-mib -1 --conversation-cache-mib 1024 --expert-swaps 64 --defer-rank 4 --stage-ring 1 --stage-next 1 --vram-reserve-mib 256 --prompt-batch 1024`**（彻底关闭 `--tail-skip` 实现精准全路由）；配置显式声明 `"arch": "qwen4exp"` 并对齐官方采样（Thinking `1.0/0.95/20`，Non-thinking `0.7/0.80/20/PP=1.5`）。
 
@@ -79,24 +79,21 @@
 d:\Program Files\llama.cpp\
 ├── tools\           # check-upstream.bat / .ps1 / .messages.json, warmup.ps1
 ├── docs\            # archive.md
-├── polystrata\      # 独立原版 v0.2.20-poly.16 (:18200) -> terminal\strata-*.json + tools\poly-diag-monitor.ps1 + start\{cyber-tiel,hermes}-35b-*.bat + qwen4-35b-iq4xs.bat (8个)
-├── kvmem-poly\      # KVMem v0.20.poly2 + 0.19.ninfer1 (:18200) -> workers\{polystrata,ninfer}\ + start\{cyber-tiel,hermes}-35b-*.bat + qwen4-35b-iq4xs.bat + bonsai-2.5-27b-{coding,general}.bat + monitor.bat (10个)
-├── strata\          # 官方 Strata v0.2.34 / q4_lite 0.1.84 (:18200) -> configs\qwen4-35b-a3b-iq4xs-tuned-256k.json + start-qwen4-iq4xs-tuned.bat (DFlash2 主力；mtp-rt-iq4nl 留存本地)
-└── llama-main\      # 官方构建 b13548 (:8080) -> start\{cyber-tiel,hermes}-35b-*-128k.bat + qwen4-35b-iq4xs-128k.bat (7个)
+├── polystrata\      # 独立原版 v0.2.20-poly.16 (:18200) -> terminal\strata-qwen4-*.json + tools\poly-diag-monitor.ps1 + start\qwen4-35b-{,abliterated-}iq4xs.bat (2个)
+├── kvmem-poly\      # KVMem v0.20.poly2 + 0.19.ninfer1 (:18200) -> workers\{polystrata,ninfer}\ + start\qwen4-35b-iq4xs.bat + bonsai-2.5-27b-{coding,general}.bat + monitor.bat (4个)
+├── strata\          # 官方 Strata v0.2.34 / q4_lite 0.1.84 (:18200) -> configs\qwen4-35b-a3b-{,abliterated-}iq4xs-tuned-256k.json + start-qwen4-{,abliterated-}iq4xs-tuned.bat (DFlash2 双主力；mtp-rt-iq4nl 留存本地)
+└── llama-main\      # 官方构建 b13548 (:8080) -> start\qwen4-35b-iq4xs-128k.bat (1个)
 ```
 
 | 引擎（现役版本） | 模型 / 预设 | 上下文 (KV) | 实测 Prefill (冷 → 热 / 长) | 实测 Decode | 内存 / 显存 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`strata` (`0.1.84` DFlash2)** | `Qwen4-35B-A3B` (`UD-IQ4_XS` 256K 主力) | 256K (`k8v4 --kv-grow`, `K8V4_TC=1`, **`2,000`槽**, `DFlash2 selq4 s7/c0.5`, `pf5120`, `pin 12G`) | **`2,172 t/s` (`21.5K`)** / **`2,049 t/s` (`174.1K`)** / **`1,946 t/s` (`244.0K`)** | **`101.9` 均 (`21.5K` 峰值 `114.7 t/s`)** / **`95.6 t/s` (`174.1K`, 4/4针)** / **`100.0 t/s` (`244.0K`, 4/4针, `962`槽)** | RAM 16.25 GiB (91.3%锁页) / **`7,614→7,688 MiB` (余 `335→261`)** |
+| **`strata` (`0.1.84` DFlash2)** | `Qwen4-35B-A3B` (`UD-IQ4_XS` 256K 官方主力) | 256K (`k8v4 --kv-grow`, `K8V4_TC=1`, **`2,000`槽**, `DFlash2 selq4 s7/c0.5`, `pf5120`, `pin 12G`) | **`2,172 t/s` (`21.5K`)** / **`2,049 t/s` (`174.1K`)** / **`1,946 t/s` (`244.0K`)** | **`101.9` 均 (`21.5K` 峰值 `114.7 t/s`)** / **`95.6 t/s` (`174.1K`, 4/4针)** / **`100.0 t/s` (`244.0K`, 4/4针, `962`槽)** | RAM 16.25 GiB (91.3%锁页) / **`7,614→7,688 MiB` (余 `335→261`)** |
+| **`strata` (`0.1.84` DFlash2)** | `SC117 Qwen4-35B-A3B-abliterated` (`UD-IQ4_XS` + 共享 **BF16 PLE**) | 256K（同上 + 独立 `conversation-spill-abliterated`） | **`2,625.1 t/s`** (`24.4K`) | **`136.6 t/s`** (`Code`) / **`93.8 t/s`** (`中文`) / **`89.4 t/s`** (`24.4K`, 4/4针) | RAM 16.25 GiB (91.3%锁页) / **`7,599 MiB` (余 `350`)** |
 | **`strata` (`0.1.77` MTP 归档)** | `Qwen4-35B-A3B` (`UD-IQ4_XS` 备用参考) | 256K (`k8v4 --kv-grow`, **`1,840`槽**, `12-07 MTP Q4/106K s4/ch3`, `pin 12G`) | `1,756 t/s` (`21.5K`) / `1,527 t/s` (`174.1K`) / `1,413 t/s` (`244.0K`) | `100.2–114.3 t/s` (`4–21K` 均 `108.7`, 思考 `101.8`) / `70.2 t/s` (`174.1K`) / `71.2 t/s` (`244.0K`, 4/4针) | RAM 16.25 GiB (93.5%锁页) / `7,625→7,669 MiB` (余 280–324) |
-| **`polystrata` (`0.1.65`)** | `Cyber-Tiel-35B` (`coding`) | 256K (`q8_0`) | `1,350.8 → 1,474.8 t/s` (`13.5K: 2,112` / `32K: 1,878`) | **`83.9 → 85.7 t/s`** (`11K: 88.8` / `32K: 65.1`) | WS 16.9 GB / 6,784 MiB |
-| **`polystrata` (`0.1.65`)** | `Hermes-3.6-35B` (`coding`) | 256K (`q8_0`) | `809.9 → 1,073.2 t/s` (`11K: 1,419.8`) | **`86.6 → 89.6 t/s`** (`t=0 4K: 97.1`) | WS 16.0 GB / 7,104 MiB |
-| **`polystrata` (`poly.16` DFlash2)** | `Qwen4-35B-A3B` (`UD-IQ4_XS` + **BF16 PLE** 256K) | 256K (`BasinKV sphere+wht_int4`, `84.1 MiB` GPU KV, **`--dflash2`**, `--ple-gguf BF16` `mmap`) | **`993.4 t/s` 均** (`Prose 1,105` / **`16K 1,278.3 t/s`**) | **`76.5 t/s` 均 (`Code 90.1 t/s`, `16K 81.4 t/s`)**（总墙钟 `-20.5%`；禁用 `--basinkv-qsa` / `--ple-direct`） | 全映射 / **`6,861–6,893 MiB` (`1,056–1,088` free)** |
+| **`polystrata` (`poly.16` DFlash2)** | `Qwen4-35B-A3B`（官方 / **`SC117` 无审查**, `UD-IQ4_XS` + **BF16 PLE**） | 256K (`BasinKV sphere+wht_int4`, `84.1 MiB` GPU KV, **`--dflash2`**, `--ple-gguf BF16` `mmap`) | 官方 **`993.4` / `16K 1,278.3 t/s`**<br>SC117 **`24.4K 1,852.6 t/s`** | 官方 **`76.5` (`Code 90.1`, `16K 81.4`)**<br>SC117 **`Code 102.2` / `24.4K 66.0 t/s` (4/4针)** | 全映射 / **`6,861–6,935 MiB` (`1,014–1,088` free)** |
 | **`kvmem-poly` (`v0.20.poly2`)** | `Qwen4-35B-A3B` (`UD-IQ4_XS` + **BF16 PLE** 256K) | 256K (32K 物理+10K Sink,`q8_0`, `106K Q4`草稿头, `swaps=64`, `--ple-gguf BF16`) | `poly.13` 底层 + 8-row AVX2 | **`74.4 t/s` 均 (`Code` 峰值 `81.4 t/s`, 命中 `68–78%`)**（动态 `swaps=64` 较冻结 `+10.7%`） | Host 4GB / **`6,941 MiB` (`1,008` free)** |
-| **`kvmem-poly` (`v0.20.poly2`)** | `Cyber-Tiel / Hermes` (`PolyStrata`) | 256K (36K 物理,`q8_0`) | `1,071 ~ 1,205 t/s` (4.4K 热, `v0.19.1` 基线) | `68.8 ~ 74.2 t/s`（思考峰值 `81.6`） | WS 20.4~22.2 GB / 6.05~6.81 GB |
 | **`kvmem-poly` (`0.19.ninfer1`)** | `Bonsai-2.5-27B-PTQ1` (`--kvmem`) | 256K (`rk4v4-e8`) | 56K–82.7K 超池命中 `96.8%–97.8%` (TTFT `4.5–5.1s`)；Bonsai-2 36K池 `836–901 t/s` | `60.2 ~ 63.0 t/s` (36K池 `MTP=4`) | Host 12GB / 7,150~7,410 MiB |
 | **`llama-main` (`b13548`)** | `Qwen4-35B-A3B` (`UD-IQ4_XS` 128K) | 128K (`k8v8`, `--lazy-mode on`, `--moe-cache-fit`) | **`920.1 t/s`** (`16K`) / `521.2 t/s` (`Code`) | **`37.6 t/s`** (`16K`; 不支持外挂 BF16 PLE，读内置 `IQ4_NL`) | mmap / **`6,206 MiB` (`1,743` free)** |
-| **`llama-main` (`b13548`)** | `Cyber-Tiel / Hermes` (`dio`) | 128K (`k8v8`) | `762.2` (`b13548` Cyber-Tiel) / `828–853 t/s` | **`40.9`** (`b13548` Cyber-Tiel) / `42.2 t/s` | WS 17.0~19.2 GB / 7.22~7.63 GB |
 
 - **选型建议**：**`0–256K` 全域 `Qwen4-35B-A3B` 极速主力**首选 **`strata` (`v0.2.34 / 0.1.84`, `UD-IQ4_XS` + DFlash2 `selq4` + `STRATA_QSA_K8V4_TC=1`, `2,000` 槽, `pf5120`, `pin 12G`)**（主入口 `start-qwen4-iq4xs-tuned.bat`，`21.5K: 2,172/114.7 t/s`、`174.1K: 2,049/95.6 t/s`、`244.0K: 1,946/100.0 t/s` 全 4/4 针召回、显存 `7,614→7,688 MiB` 留 `261–335 MiB`；备用 `mtp-rt-iq4nl` 留存本地磁盘、配置归档于 `docs/archive.md`）；需要直读原始 GGUF 多模型切换（`Cyber-Tiel`/`Hermes`/`Qwen4 UD-IQ4_XS + BF16 PLE + DFlash2` `76.5–90.1 t/s`、`16K 1,278/81.4 t/s` + ~`1.05 GB` 空显存）优先 **`polystrata` (`v0.2.20-poly.16`)**；需要 `Q8_0` 满精 KV 超池召回（`Qwen4` `74.4–81.4 t/s`）与 `Bonsai-2.5 27B` 长对话用 **`kvmem-poly` (`v0.20.poly2`)**；官方算子对比与原生视觉验证用 **`llama-main` (`b13548`)**。
 
@@ -114,11 +111,11 @@ d:\Program Files\llama.cpp\
 
 | DSH 提供商 | 端口 | 底层引擎 | 模型 ID |
 | :--- | :--- | :--- | :--- |
-| **PolyStrata (Standalone)** | `:18200/v1` | `polystrata` (`v0.2.20-poly.16`) | `Cyber-Tiel-Coder-35B-A3B`, `Hermes-3.6-35B-A3B`, `Qwen4-35B-A3B` (`UD-IQ4_XS + BF16 PLE + DFlash2`, `76.5–90.1 t/s`) |
-| **KVMem-Poly / NInfer** | `:18200/v1` | `kvmem-poly` (`v0.20.poly2`) | `Bonsai-2.5-27B-PTQ1`, `Cyber-Tiel-Coder-35B-A3B`, `Hermes-3.6-35B-A3B`, `Qwen4-35B-A3B` (`UD-IQ4_XS + BF16 PLE + swaps64`, `74.4–81.4 t/s`) |
-| **Strata 0.2.34 (`q4_lite`)** | `:18200/v1` | `strata` (`0.1.84`) | `Qwen4-35B-A3B-UD-IQ4_XS` / `Qwen4-35B-A3B-strata-q4-lite` (DFlash2 `2,000`槽 `pf5120` `K8V4_TC=1`: `21K 2172/115`, `174K 2049/96`, `244K 1946/100 t/s`) |
+| **PolyStrata (Standalone)** | `:18200/v1` | `polystrata` (`v0.2.20-poly.16`) | `Qwen4-35B-A3B` / `Qwen4-35B-A3B-abliterated` (`UD-IQ4_XS + BF16 PLE + DFlash2`, `76.5–102.2 t/s`) |
+| **KVMem-Poly / NInfer** | `:18200/v1` | `kvmem-poly` (`v0.20.poly2`) | `Bonsai-2.5-27B-PTQ1`, `Qwen4-35B-A3B` (`UD-IQ4_XS + BF16 PLE + swaps64`, `74.4–81.4 t/s`) |
+| **Strata 0.2.34 (`q4_lite`)** | `:18200/v1` | `strata` (`0.1.84`) | `Qwen4-35B-A3B-UD-IQ4_XS` / `Qwen4-35B-A3B-abliterated-UD-IQ4_XS` (DFlash2 `2,000`槽 `pf5120` `K8V4_TC=1`: 官方 `244K 1946/100`, SC117 `Code 136.6 / 24.4K 2625/89 t/s`) |
 | **NInfer Fusion KVMem 256K** | `:8091/v1` | `D:\Program Files\ninfer-fusion-kvmem` | `Bonsai-2.5-27B-PTQ1` (36K 池 + GPU Overlay `<1s` 识图) |
-| **llama.cpp** | `:8080/v1` | `llama-main` (`b13548`) | `cyber-tiel-35b-coding`, `hermes-35b`, `qwen4-35b-iq4xs` |
+| **llama.cpp** | `:8080/v1` | `llama-main` (`b13548`) | `qwen4-35b-iq4xs` |
 
 ---
 
