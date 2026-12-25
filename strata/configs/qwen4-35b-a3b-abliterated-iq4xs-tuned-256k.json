@@ -1,6 +1,6 @@
 {
   "arch": "qwen4exp_q4_lite",
-  "exe": "C:\\Users\\<YOUR_USER>\\AppData\\Local\\Strata\\components\\shapes\\q4_lite\\engine\\0.1.84-windows-x86_64-cuda-cuda13\\strata.exe",
+  "exe": "C:\\Users\\<YOUR_USER>\\AppData\\Local\\Strata\\components\\shapes\\q4_lite\\engine\\0.1.93-windows-x86_64-cuda-cuda13\\strata.exe",
   "args": [
     "--pack",
     "D:\\Program Files\\llama.cpp\\strata\\terminal\\models\\qwen4-35b-a3b-abliterated-iq4xs\\pack-trunk40",
@@ -87,7 +87,7 @@
   "host": "127.0.0.1",
   "open_browser": false,
   "vision": {
-    "exe": "C:\\Users\\<YOUR_USER>\\AppData\\Local\\Strata\\components\\shapes\\q4_lite\\engine\\0.1.84-windows-x86_64-cuda-cuda13\\strata-vision.exe",
+    "exe": "C:\\Users\\<YOUR_USER>\\AppData\\Local\\Strata\\components\\shapes\\q4_lite\\engine\\0.1.93-windows-x86_64-cuda-cuda13\\strata-vision.exe",
     "mmproj": "D:\\LMStudioModels\\SC117\\Qwen4-35B-A3B-abliterated-UD-IQ4_XS\\mmproj-BF16.gguf",
     "model": "D:\\Program Files\\llama.cpp\\strata\\terminal\\models\\qwen4-35b-a3b-abliterated-iq4xs\\qwen4-35b-a3b-abliterated-ud-iq4_xs-trunk40.gguf",
     "gpu": false,

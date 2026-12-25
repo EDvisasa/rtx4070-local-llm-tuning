@@ -11,8 +11,8 @@
 
 | 引擎（版本） | 模型 / 量化 | 上下文 / KV 方案 | Prefill 实测 | Decode 实测 | 显存占用（余量） |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`strata` (`v0.2.34 / q4_lite 0.1.84`)** | `Qwen4-35B-A3B` (`UD-IQ4_XS` + **BF16 PLE** + DFlash2 `selq4`) | 256K (`k8v4 --kv-grow`, `K8V4_TC=1`, `2,000` 槽, `s7/c0.5`, `pf5120`, `pin 12G`) | **`2,172 t/s`** (`21.5K`)<br>**`2,049 t/s`** (`174.1K`)<br>**`1,946 t/s`** (`244.0K`) | **`101.9` 均 (`21.5K` `114.7 t/s`)**<br>**`95.6 t/s`** (`174.1K`, 4/4 针)<br>**`100.0 t/s`** (`244.0K`, 4/4 针, `962` 槽) | `7,622 → 7,696 MiB`<br>（稳留 `253–327 MiB`） |
-| **`strata` (`v0.2.34 / q4_lite 0.1.84`)** | `SC117 Qwen4-35B-A3B-abliterated` (`UD-IQ4_XS` + 共享 **BF16 PLE**) | 256K（同上 + 独立 KV 持久化目录） | **`2,625.1 t/s`** (`24.4K`) | **`136.6 t/s`** (`Code`) / **`93.8 t/s`** (`中文`)<br>**`89.4 t/s`** (`24.4K`, 4/4 针) | `7,599 MiB`<br>（稳留 `350 MiB`） |
+| **`strata` (`v0.2.41 / q4_lite 0.1.93`)** | `Qwen4-35B-A3B` (`UD-IQ4_XS` + **BF16 PLE** + DFlash2 `selq4`) | 256K (`k8v4 --kv-grow`, `K8V4_TC=1`, `2,000` 槽, `s7/c0.5`, `pf5120`, `pin 12G`, 32段 `2M` 大页) | **`2,172 t/s`** (`21.5K`)<br>**`2,049 t/s`** (`174.1K`)<br>**`1,946 t/s`** (`244.0K`) | **`101.9` 均 (`21.5K` `114.7 t/s`)**<br>**`95.6 t/s`** (`174.1K`, 4/4 针)<br>**`100.0 t/s`** (`244.0K`, 4/4 针, `962` 槽) | `7,622 → 7,696 MiB`<br>（稳留 `253–327 MiB`） |
+| **`strata` (`v0.2.41 / q4_lite 0.1.93`)** | `SC117 Qwen4-35B-A3B-abliterated` (`UD-IQ4_XS` + 共享 **BF16 PLE** + Multi-Fix v3.2) | 256K（同上 + 独立 KV 持久化目录；冷启 `15s`） | **`2,428–2,713 t/s`** (`24.4K`) | **`140–144 t/s`** (`Code`) / **`80–94 t/s`** (`中文`)<br>**`81–89 t/s`** (`24.4K`, 4/4 针) | `7,635 MiB`<br>（稳留 `314 MiB`） |
 | **`polystrata` (`v0.2.20-poly.16` DFlash2)** | `Qwen4-35B-A3B`（官方 / `SC117` 无审查, `UD-IQ4_XS` + **BF16 PLE** + DFlash2） | 256K (`BasinKV sphere+wht_int4`, `84.1 MiB` GPU KV, `mmap`) | 官方 **`993.4` / `16K 1,278.3 t/s`**<br>SC117 **`24.4K 1,852.6 t/s`** | 官方 **`76.5`** (`Code 90.1`, `16K 81.4`)<br>SC117 **`Code 102.2`** / `24.4K 66.0` (4/4 针) | `6,861–6,935 MiB`<br>(`1,014–1,088` free) |
 | **`kvmem-poly` (`v0.20.poly2`)** | `Qwen4-35B-A3B` (`UD-IQ4_XS` + **BF16 PLE**) | 256K（32K 物理池 + 10K Sink, `q8_0`, `swaps=64`, `106K Q4`草稿头） | `poly.13` 底层 | **`74.4 t/s`** 均速<br>(`Code` 峰值 **`81.4 t/s`**, 命中 `68–78%`) | `6,941 MiB` (`1,008` free) |
 | **`kvmem-poly` (`0.19.ninfer1`)** | `Bonsai-2.5-27B-PTQ1` | 256K (`rk4v4-e8`, `MTP=4`) | 超池命中 `96.8%–97.8%` | **`60.2–63.0 t/s`** | `7,150–7,410 MiB` |
@@ -37,7 +37,7 @@
 │   ├── sync-public.ps1        # 跨五仓脱敏导出/同步公开仓工具
 │   ├── warmup.ps1             # 预热辅助脚本
 │   └── smart_proxy_openclaw.js
-├── strata/                    # Niko1221/Strata (v0.2.34 / q4_lite 0.1.84) 自制配置
+├── strata/                    # Niko1221/Strata (v0.2.41 / q4_lite 0.1.93) 自制配置
 │   ├── start-qwen4-iq4xs-tuned.bat
 │   ├── start-qwen4-abliterated-iq4xs-tuned.bat
 │   └── configs/qwen4-35b-a3b-{,abliterated-}iq4xs-tuned-256k.json
