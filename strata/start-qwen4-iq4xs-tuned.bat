@@ -16,7 +16,7 @@ echo   Endpoint : http://127.0.0.1:%PORT%/v1 (OpenAI / Anthropic Compatible)
 echo ==============================================================================
 echo.
 
-set "PY=C:\Users\<YOUR_USER>\AppData\Local\Python\pythoncore-3.13-64\python.exe"
+set "PY=%~dp0terminal\.venv\Scripts\python.exe"
 set "SRV=%~dp0terminal\serve\server.py"
 set "CFG=%~dp0configs\qwen4-35b-a3b-iq4xs-tuned-256k.json"
 
